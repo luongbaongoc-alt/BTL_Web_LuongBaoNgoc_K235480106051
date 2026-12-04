@@ -1,0 +1,94 @@
+services:
+  # 1. Nginx: Web Server & Reverse Proxy (Multi-domain Hosting + API Proxy)
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: nginx_luongbaongoc
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./websites:/usr/share/nginx/html:ro
+    depends_on:
+      - nodered
+      - phpmyadmin
+    networks:
+      - btl_web_net
+
+  # 2. Node-RED: Nền tảng xây dựng Backend RESTful API (Bài tập 2)
+  nodered:
+    image: nodered/node-red:4.0
+    container_name: nodered_luongbaongoc
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ:-Asia/Ho_Chi_Minh}
+    ports:
+      - "1880:1880"
+    volumes:
+      - nodered_data:/data
+      - ./nodered/flows.json:/data/flows.json
+    networks:
+      - btl_web_net
+
+  # 3. MariaDB: Hệ quản trị cơ sở dữ liệu quan hệ
+  mariadb:
+    image: mariadb:11.4
+    container_name: mariadb_luongbaongoc
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ:-Asia/Ho_Chi_Minh}
+      - MARIADB_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MARIADB_DATABASE=${MYSQL_DATABASE}
+      - MARIADB_USER=${MYSQL_USER}
+      - MARIADB_PASSWORD=${MYSQL_PASSWORD}
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - btl_web_net
+
+  # 4. phpMyAdmin: Giao diện web quản trị MariaDB
+  phpmyadmin:
+    image: phpmyadmin:5.2-apache
+    container_name: phpmyadmin_luongbaongoc
+    restart: unless-stopped
+    environment:
+      - PMA_HOST=mariadb
+      - PMA_PORT=3306
+      - UPLOAD_LIMIT=64M
+      - TZ=${TZ:-Asia/Ho_Chi_Minh}
+    ports:
+      - "8080:80"
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    networks:
+      - btl_web_net
+
+  # 5. Cloudflared: Cloudflare Tunnel định tuyến tên miền thật ra Internet
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared_luongbaongoc
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - nginx
+    networks:
+      - btl_web_net
+
+volumes:
+  mariadb_data:
+    name: btl_mariadb_luongbaongoc
+  nodered_data:
+    name: btl_nodered_luongbaongoc
+
+networks:
+  btl_web_net:
+    name: btl_web_net_luongbaongoc
+    driver: bridge

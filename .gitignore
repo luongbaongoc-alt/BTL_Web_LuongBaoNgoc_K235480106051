@@ -1,0 +1,11 @@
+# Biến môi trường chứa mật khẩu & Cloudflare Tunnel Token
+.env
+
+# Dữ liệu runtime của Docker volumes
+mariadb_data/
+nodered_data/
+
+# File hệ thống
+.DS_Store
+Thumbs.db
+*.log

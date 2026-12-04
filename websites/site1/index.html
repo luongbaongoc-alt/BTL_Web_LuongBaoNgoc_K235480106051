@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Website 1 | Lương Bảo Ngọc - K235480106051</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="badge">WEBSITE 01 &bull; MULTI-DOMAIN HOSTING (NGINX VIRTUAL HOST)</div>
+      <h1>Hệ thống Hạ tầng Web &amp; Hồ sơ Sinh viên</h1>
+      <p class="subtitle">
+        Sản phẩm thực hành Bài tập lớn — Triển khai Microservices với Docker Compose &amp; Cloudflare Tunnel
+      </p>
+
+      <div class="student-card">
+        <div class="avatar">LBN</div>
+        <div class="student-grid">
+          <div class="info-item">
+            <span class="label">Họ và tên</span>
+            <span class="value">Lương Bảo Ngọc</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Mã sinh viên</span>
+            <span class="value">K235480106051</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Lớp</span>
+            <span class="value">K59KMT</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Học phần</span>
+            <span class="value">Phát triển ứng dụng trên nền web</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section">
+      <h2>Kiến trúc Microservices đang vận hành</h2>
+      <p class="section-desc">
+        Tất cả 05 container được điều phối đồng thời bằng <code>docker-compose.yml</code> trong mạng nội bộ <code>btl_web_net</code>.
+      </p>
+
+      <div class="services-grid">
+        <article class="card">
+          <div class="card-tag">Web Server / Proxy</div>
+          <h3>Nginx</h3>
+          <p>Phục vụ độc lập 02 website qua cơ chế Virtual Host (<code>server_name</code>) và làm Reverse Proxy định tuyến <code>/api/</code>.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-tag">Backend API</div>
+          <h3>Node-RED</h3>
+          <p>Xây dựng các RESTful API bằng các node <code>http in</code>, <code>function</code>, <code>http response</code> với thuật toán xử lý dữ liệu JSON.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-tag">Database</div>
+          <h3>MariaDB</h3>
+          <p>Hệ quản trị cơ sở dữ liệu quan hệ lưu trữ thông tin sinh viên và quỹ lớp, khởi tạo tự động qua <code>init.sql</code>.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-tag">DB Admin UI</div>
+          <h3>phpMyAdmin</h3>
+          <p>Giao diện web trực quan hỗ trợ quản trị bảng dữ liệu, truy vấn SQL và kiểm tra kết nối MariaDB.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-tag">Public Tunnel</div>
+          <h3>Cloudflared</h3>
+          <p>Tạo đường hầm bảo mật (Cloudflare Tunnel) đưa 02 tên miền phụ thật ra Internet qua giao thức HTTPS mà không cần mở cổng router.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Thông tin định danh &amp; Truy cập</h2>
+      <div class="meta-box">
+        <div><strong>Thư mục dự án:</strong> <code>BTL_Web_LuongBaoNgoc_K235480106051</code></div>
+        <div><strong>Tên miền hiện tại:</strong> <code id="current-host">Đang tải...</code></div>
+        <div><strong>Giao thức:</strong> <code id="current-proto">Đang tải...</code></div>
+        <div><strong>Thời gian máy khách:</strong> <code id="current-time">Đang tải...</code></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>
+        &copy; 2026 &bull; <strong>Lương Bảo Ngọc</strong> (MSV: K235480106051 &ndash; Lớp: K59KMT) &bull; Học phần: Phát triển ứng dụng trên nền web
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("current-host").textContent = window.location.host || "localhost";
+    document.getElementById("current-proto").textContent = window.location.protocol.replace(":", "").toUpperCase();
+    function updateClock() {
+      document.getElementById("current-time").textContent = new Date().toLocaleString("vi-VN");
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>

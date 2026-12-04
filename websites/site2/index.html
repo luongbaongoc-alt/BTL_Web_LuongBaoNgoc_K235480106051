@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Website 2 | Quản lý Quỹ lớp &amp; API Node-RED - Lương Bảo Ngọc</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <span class="pill">WEBSITE 02 &bull; TÍCH HỢP RESTFUL API (NODE-RED + NGINX PROXY)</span>
+        <h1>Hệ thống Thống kê Quỹ lớp &amp; Xếp loại Sinh viên K59KMT</h1>
+      </div>
+      <div class="student-badge">
+        <div><strong>Sinh viên:</strong> Lương Bảo Ngọc</div>
+        <div><strong>MSV:</strong> K235480106051 &bull; <strong>Lớp:</strong> K59KMT</div>
+        <div><strong>Học phần:</strong> Phát triển ứng dụng trên nền web</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Bảng thống kê tổng quan từ API -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Tổng số sinh viên</span>
+        <strong class="stat-value" id="stat-total">--</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Tổng quỹ lớp (VNĐ)</span>
+        <strong class="stat-value" id="stat-money">--</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Mức đóng trung bình</span>
+        <strong class="stat-value" id="stat-avg">--</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Trạng thái API</span>
+        <strong class="stat-value status-ok" id="stat-status">Đang kết nối...</strong>
+      </div>
+    </section>
+
+    <!-- Bộ lọc & Gọi API GET /api/quylop -->
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>1. Danh sách sinh viên &amp; Quỹ lớp (GET <code>/api/quylop</code>)</h2>
+          <p class="muted">Dữ liệu được xử lý thuật toán xếp hạng, tính phần trăm đóng góp và lọc trực tiếp tại Node-RED.</p>
+        </div>
+        <button id="btn-refresh" class="btn btn-primary">Tải lại dữ liệu API</button>
+      </div>
+
+      <div class="controls">
+        <input type="text" id="search-input" placeholder="Tìm theo tên hoặc MSV (VD: Ngọc, Huy)..." />
+        <select id="sort-select">
+          <option value="money_desc">Sắp xếp: Quỹ đóng giảm dần</option>
+          <option value="money_asc">Sắp xếp: Quỹ đóng tăng dần</option>
+          <option value="gpa_desc">Sắp xếp: GPA giảm dần</option>
+          <option value="name_asc">Sắp xếp: Tên A → Z</option>
+        </select>
+        <input type="number" id="min-money" placeholder="Mức tối thiểu (VD: 150000)" min="0" step="10000" />
+        <button id="btn-filter" class="btn btn-secondary">Gọi API lọc</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Mã SV</th>
+              <th>Họ và tên</th>
+              <th>GPA</th>
+              <th>Xếp loại</th>
+              <th>Đóng quỹ (VNĐ)</th>
+              <th>Tỷ lệ đóng góp</th>
+            </tr>
+          </thead>
+          <tbody id="student-tbody">
+            <tr>
+              <td colspan="7" class="empty-row">Đang gọi API từ Node-RED...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Form gọi API POST /api/tinhdiem -->
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>2. Công cụ Tính điểm tổng kết &amp; Xếp loại (POST <code>/api/tinhdiem</code>)</h2>
+          <p class="muted">Gửi dữ liệu JSON lên Node-RED để tính điểm hệ 10, quy đổi hệ 4 và xếp loại học lực tự động.</p>
+        </div>
+      </div>
+
+      <form id="calc-form" class="calc-grid">
+        <div class="field">
+          <label for="f-name">Họ và tên sinh viên</label>
+          <input type="text" id="f-name" value="Lương Bảo Ngọc" required />
+        </div>
+        <div class="field">
+          <label for="f-cc">Điểm chuyên cần (10%)</label>
+          <input type="number" id="f-cc" min="0" max="10" step="0.1" value="9.5" required />
+        </div>
+        <div class="field">
+          <label for="f-gk">Điểm giữa kỳ (30%)</label>
+          <input type="number" id="f-gk" min="0" max="10" step="0.1" value="8.5" required />
+        </div>
+        <div class="field">
+          <label for="f-ck">Điểm cuối kỳ (60%)</label>
+          <input type="number" id="f-ck" min="0" max="10" step="0.1" value="9.0" required />
+        </div>
+        <div class="field field-btn">
+          <button type="submit" class="btn btn-primary">Tính điểm qua API</button>
+        </div>
+      </form>
+
+      <div id="calc-result" class="calc-result hidden"></div>
+    </section>
+
+    <!-- Khung xem JSON phản hồi thô -->
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>3. Dữ liệu JSON phản hồi thực tế từ Endpoint</h2>
+          <p class="muted">Endpoint gọi gần nhất: <code id="last-endpoint">/api/quylop</code></p>
+        </div>
+      </div>
+      <pre id="raw-json" class="json-viewer">Đang chờ phản hồi...</pre>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      &copy; 2026 &bull; <strong>Lương Bảo Ngọc</strong> (MSV: K235480106051 &ndash; Lớp: K59KMT) &bull; Học phần: Phát triển ứng dụng trên nền web
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

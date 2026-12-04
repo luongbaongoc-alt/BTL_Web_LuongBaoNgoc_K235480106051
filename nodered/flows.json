@@ -1,0 +1,105 @@
+[
+  {
+    "id": "tab_btl_web_ngoc",
+    "type": "tab",
+    "label": "BTL Web - API Lương Bảo Ngọc",
+    "disabled": false,
+    "info": "RESTful API Bài tập 2 - Sinh viên: Lương Bảo Ngọc - K235480106051 - K59KMT"
+  },
+  {
+    "id": "http_in_quylop",
+    "type": "http in",
+    "z": "tab_btl_web_ngoc",
+    "name": "GET /api/quylop",
+    "url": "/api/quylop",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 160,
+    "y": 140,
+    "wires": [
+      [
+        "fn_xuly_quylop"
+      ]
+    ]
+  },
+  {
+    "id": "fn_xuly_quylop",
+    "type": "function",
+    "z": "tab_btl_web_ngoc",
+    "name": "Thuật toán lọc, xếp loại & thống kê quỹ lớp",
+    "func": "const rawData = [\n  { msv: \"K235480106051\", name: \"Lương Bảo Ngọc\", gpa: 3.65, money: 250000 },\n  { msv: \"K235480106012\", name: \"Nguyễn Minh Anh\", gpa: 3.42, money: 200000 },\n  { msv: \"K235480106024\", name: \"Trần Đức Huy\", gpa: 2.95, money: 150000 },\n  { msv: \"K235480106038\", name: \"Phạm Thu Hà\", gpa: 3.80, money: 250000 },\n  { msv: \"K235480106045\", name: \"Lê Quang Dũng\", gpa: 2.40, money: 100000 },\n  { msv: \"K235480106060\", name: \"Đỗ Hải Yến\", gpa: 3.25, money: 200000 }\n];\n\nconst query = msg.req && msg.req.query ? msg.req.query : {};\nconst keyword = (query.q || \"\").trim().toLowerCase();\nconst minMoney = Number(query.min || 0);\nconst sortBy = query.sort || \"money_desc\";\n\nfunction xepLoaiGPA(gpa) {\n  if (gpa >= 3.6) return \"Xuất sắc\";\n  if (gpa >= 3.2) return \"Giỏi\";\n  if (gpa >= 2.5) return \"Khá\";\n  return \"Trung bình\";\n}\n\nlet filtered = rawData.filter((sv) => {\n  const matchKeyword =\n    !keyword ||\n    sv.name.toLowerCase().includes(keyword) ||\n    sv.msv.toLowerCase().includes(keyword);\n  const matchMoney = isNaN(minMoney) ? true : sv.money >= minMoney;\n  return matchKeyword && matchMoney;\n});\n\nconst tongQuy = filtered.reduce((sum, sv) => sum + sv.money, 0);\nconst trungBinh = filtered.length > 0 ? Math.round(tongQuy / filtered.length) : 0;\n\nlet dssv = filtered.map((sv) => ({\n  msv: sv.msv,\n  name: sv.name,\n  gpa: sv.gpa,\n  xeploai: xepLoaiGPA(sv.gpa),\n  money: sv.money,\n  ty_le: tongQuy > 0 ? Number(((sv.money / tongQuy) * 100).toFixed(2)) : 0\n}));\n\nif (sortBy === \"money_asc\") {\n  dssv.sort((a, b) => a.money - b.money);\n} else if (sortBy === \"gpa_desc\") {\n  dssv.sort((a, b) => b.gpa - a.gpa);\n} else if (sortBy === \"name_asc\") {\n  dssv.sort((a, b) => a.name.localeCompare(b.name, \"vi\"));\n} else {\n  dssv.sort((a, b) => b.money - a.money);\n}\n\nmsg.statusCode = 200;\nmsg.headers = {\n  \"Content-Type\": \"application/json; charset=utf-8\"\n};\nmsg.payload = {\n  ok: 1,\n  msg: \"thành công\",\n  tac_gia: \"Lương Bảo Ngọc - K235480106051 - K59KMT\",\n  thoi_gian: new Date().toISOString(),\n  thong_ke: {\n    so_luong: dssv.length,\n    tong_quy: tongQuy,\n    trung_binh: trungBinh\n  },\n  dssv: dssv\n};\n\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 450,
+    "y": 140,
+    "wires": [
+      [
+        "http_out_quylop"
+      ]
+    ]
+  },
+  {
+    "id": "http_out_quylop",
+    "type": "http response",
+    "z": "tab_btl_web_ngoc",
+    "name": "JSON Response",
+    "statusCode": "",
+    "headers": {},
+    "x": 740,
+    "y": 140,
+    "wires": []
+  },
+  {
+    "id": "http_in_tinhdiem",
+    "type": "http in",
+    "z": "tab_btl_web_ngoc",
+    "name": "POST /api/tinhdiem",
+    "url": "/api/tinhdiem",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 160,
+    "y": 260,
+    "wires": [
+      [
+        "fn_xuly_tinhdiem"
+      ]
+    ]
+  },
+  {
+    "id": "fn_xuly_tinhdiem",
+    "type": "function",
+    "z": "tab_btl_web_ngoc",
+    "name": "Thuật toán tính điểm tổng kết & quy đổi GPA",
+    "func": "const body = msg.payload || {};\nconst name = (body.name || \"Sinh viên\").toString().trim();\nconst cc = Number(body.cc);\nconst gk = Number(body.gk);\nconst ck = Number(body.ck);\n\nmsg.headers = {\n  \"Content-Type\": \"application/json; charset=utf-8\"\n};\n\nif (\n  isNaN(cc) || isNaN(gk) || isNaN(ck) ||\n  cc < 0 || cc > 10 || gk < 0 || gk > 10 || ck < 0 || ck > 10\n) {\n  msg.statusCode = 400;\n  msg.payload = {\n    ok: 0,\n    msg: \"Điểm đầu vào không hợp lệ (yêu cầu từ 0 đến 10)\"\n  };\n  return msg;\n}\n\nconst he10 = Number((cc * 0.1 + gk * 0.3 + ck * 0.6).toFixed(2));\n\nlet diemChu = \"F\";\nlet he4 = 0.0;\nlet xepLoai = \"Yếu / Học lại\";\n\nif (he10 >= 8.5) {\n  diemChu = \"A\"; he4 = 4.0; xepLoai = \"Xuất sắc / Giỏi\";\n} else if (he10 >= 8.0) {\n  diemChu = \"B+\"; he4 = 3.5; xepLoai = \"Giỏi\";\n} else if (he10 >= 7.0) {\n  diemChu = \"B\"; he4 = 3.0; xepLoai = \"Khá\";\n} else if (he10 >= 6.5) {\n  diemChu = \"C+\"; he4 = 2.5; xepLoai = \"Khá\";\n} else if (he10 >= 5.5) {\n  diemChu = \"C\"; he4 = 2.0; xepLoai = \"Trung bình\";\n} else if (he10 >= 5.0) {\n  diemChu = \"D+\"; he4 = 1.5; xepLoai = \"Trung bình yếu\";\n} else if (he10 >= 4.0) {\n  diemChu = \"D\"; he4 = 1.0; xepLoai = \"Đạt tối thiểu\";\n}\n\nmsg.statusCode = 200;\nmsg.payload = {\n  ok: 1,\n  msg: \"thành công\",\n  tac_gia: \"Lương Bảo Ngọc - K235480106051 - K59KMT\",\n  ket_qua: {\n    name,\n    diem_thanh_phan: { cc, gk, ck },\n    diem_he_10: he10,\n    diem_he_4: he4,\n    diem_chu: diemChu,\n    xep_loai: xepLoai\n  }\n};\n\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 450,
+    "y": 260,
+    "wires": [
+      [
+        "http_out_tinhdiem"
+      ]
+    ]
+  },
+  {
+    "id": "http_out_tinhdiem",
+    "type": "http response",
+    "z": "tab_btl_web_ngoc",
+    "name": "JSON Response",
+    "statusCode": "",
+    "headers": {},
+    "x": 740,
+    "y": 260,
+    "wires": []
+  }
+]
